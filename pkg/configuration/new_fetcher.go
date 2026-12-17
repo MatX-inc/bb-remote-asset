@@ -1,6 +1,7 @@
 package configuration
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/buildbarn/bb-remote-asset/pkg/fetch"
@@ -13,6 +14,8 @@ import (
 	"github.com/buildbarn/bb-storage/pkg/grpc"
 	bb_http "github.com/buildbarn/bb-storage/pkg/http/client"
 	"github.com/buildbarn/bb-storage/pkg/program"
+	"github.com/buildbarn/bb-storage/pkg/util"
+	"golang.org/x/oauth2/google"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -38,6 +41,13 @@ func NewFetcherFromConfiguration(configuration *pb.FetcherConfiguration,
 			roundTripper, err := bb_http.NewRoundTripperFromConfiguration(backend.Http.Client)
 			if err != nil {
 				return nil, err
+			}
+			if backend.Http.GoogleCloudStorageDefaultCredentials {
+				tokenSource, err := google.DefaultTokenSource(context.Background(), fetch.GoogleCloudStorageReadOnlyScope)
+				if err != nil {
+					return nil, util.StatusWrap(err, "Failed to obtain Google default credentials for Google Cloud Storage")
+				}
+				roundTripper = fetch.NewGoogleCloudStorageRoundTripper(roundTripper, tokenSource)
 			}
 			fetcher = fetch.NewHTTPFetcher(
 				&http.Client{Transport: roundTripper},

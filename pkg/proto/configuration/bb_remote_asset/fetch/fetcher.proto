@@ -51,6 +51,19 @@ message FetcherConfiguration {
 
     // Optional: Options to be used by the HTTP client.
     buildbarn.configuration.http.client.Configuration client = 3;
+
+    // Optional: Attach an OAuth2 access token, obtained from Google
+    // Application Default Credentials with the
+    // devstorage.read_only scope, to HTTPS requests for
+    // storage.googleapis.com. Requests to any other host, including
+    // redirect targets, are sent without it. Requests that already
+    // carry an Authorization header (e.g., forwarded by the client)
+    // are left unchanged.
+    //
+    // This allows fetching objects from non-public Google Cloud
+    // Storage buckets using the identity of this service, without
+    // exposing that identity's credentials to arbitrary URLs.
+    bool google_cloud_storage_default_credentials = 4;
   }
 
   message RemoteExecutionFetcherConfiguration {
